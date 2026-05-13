@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Momentum — QA Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Firebase v9 Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+  <style>
+    /* ════════════════════════════════════════════════
+       NEXA Brand — Momentum QA Tracker
+       Primary: Poppins | Palette: NEXA Purple System
+    ════════════════════════════════════════════════ */
+    :root {
+      --nexa-purple:   #9334FF;
+      --purple-wave:   #6B3AE5;
+      --night-purple:  #3A2E9B;
+      --dark-purple:   #131321;
+      --dwp:           #F3EEFF; /* digital white purple */
+      --soft-purple:   #E4D8FF;
+      --techno-purple: #C1AAFF;
+      --luminous:      #AC77FF;
+      --white:         #FFFFFF;
+      --off-white:     #F5F5F5;
+      --light-gray:    #C9C9C9;
+      --med-gray:      #9E9E9E;
+      --gray:          #727272;
+      --dark-gray:     #474747;
+      --charcoal:      #1B1B1B;
+
+      /* Status */
+      --s-pending:    #F59E0B; --s-pending-bg:    #FEF3C7;
+      --s-progress:   #3B82F6; --s-progress-bg:   #EFF6FF;
+      --s-done:       #10B981; --s-done-bg:       #ECFDF5;
+      --s-rejected:   #EF4444; --s-rejected-bg:   #FEF2F2;
+
+      /* Priority */
+      --p-critical: #DC2626; --p-critical-bg: #FEF2F2;
+      --p-high:     #EA580C; --p-high-bg:     #FFF7ED;
+      --p-medium:   #D97706; --p-medium-bg:   #FFFBEB;
+      --p-low:      #16A34A; --p-low-bg:      #F0FDF4;
+
+      --sidebar-w: 248px;
+      --topbar-h:  60px;
+      --radius:    10px;
+      --shadow:    0 2px 12px rgba(147,52,255,.08);
+      --shadow-lg: 0 6px 28px rgba(147,52,255,.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--off-white);
+      color: var(--dark-purple);
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    /* ── Full-screen wrappers (Setup / Login) ── */
+    .full-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--dwp) 0%, var(--soft-purple) 100%);
+      padding: 24px;
+    }
+
+    .auth-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 44px 48px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ── NEXA Brand Mark ── */
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+    .brand-cube {
+      width: 38px; height: 38px;
+      background: var(--nexa-purple);
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+    }
+    .brand-text .b-name { font-size: 17px; font-weight: 700; color: var(--nexa-purple); letter-spacing: 2px; line-height: 1; }
+    .brand-text .b-sub  { font-size: 10px; color: var(--gray); margin-top: 2px; }
+
+    /* ── Auth form pieces ── */
+    .auth-card h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .auth-card > p { font-size: 13px; color: var(--gray); line-height: 1.6; margin-bottom: 28px; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block; font-size: 11px; font-weight: 600;
+      color: var(--dark-gray); text-transform: uppercase;
+      letter-spacing: .6px; margin-bottom: 6px;
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--soft-purple);
+      border-radius: var(--radius);
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      color: var(--dark-purple);
+      background: white;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--nexa-purple);
+      box-shadow: 0 0 0 3px rgba(147,52,255,.1);
+    }
+    .form-group textarea { resize: vertical; min-height: 88px; }
+
+    /* ── Role picker ── */
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .role-btn {
+      border: 2px solid var(--soft-purple);
+      border-radius: var(--radius);
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      background: white;
+      user-select: none;
+    }
+    .role-btn:hover { border-color: var(--nexa-purple); background: var(--dwp); }
+    .role-btn.active { border-color: var(--nexa-purple); background: var(--dwp); }
+    .role-btn .r-icon { font-size: 26px; margin-bottom: 6px; }
+    .role-btn .r-name { font-size: 11px; font-weight: 600; color: var(--dark-purple); }
+    .role-btn .r-desc { font-size: 10px; color: var(--gray); margin-top: 2px; }
+    .role-btn.active .r-name { color: var(--nexa-purple); }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 20px;
+      border-radius: var(--radius);
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      border: none;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--nexa-purple); color: white; }
+    .btn-primary:hover { background: var(--purple-wave); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-block { width: 100%; justify-content: center; padding: 12px; font-size: 14px; }
+    .btn-secondary { background: var(--dwp); color: var(--nexa-purple); border: 1.5px solid var(--soft-purple); }
+    .btn-secondary:hover { background: var(--soft-purple); }
+    .btn-danger { background: var(--s-rejected-bg); color: var(--p-critical); border: 1.5px solid #FECACA; }
+    .btn-sm { padding: 6px 14px; font-size: 12px; }
+
+    /* ── Alert / inline notice ── */
+    .alert {
+      padding: 10px 14px; border-radius: var(--radius);
+      font-size: 12px; margin-bottom: 14px;
+      display: none;
+    }
+    .alert.error   { background: var(--s-rejected-bg);  color: #991B1B; border: 1px solid #FECACA; }
+    .alert.success { background: var(--s-done-bg);       color: #065F46; border: 1px solid #A7F3D0; }
+    .alert.show { display: block; }
+
+    /* ── Setup wizard steps ── */
+    .setup-steps { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+    .setup-step { display: flex; gap: 12px; align-items: flex-start; }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--nexa-purple); color: white;
+      font-size: 12px; font-weight: 700;
+      display: grid; place-items: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .step-text { font-size: 13px; color: var(--dark-gray); line-height: 1.55; }
+    .step-text a { color: var(--nexa-purple); }
+    .step-text code { background: var(--dwp); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+    .config-area {
+      width: 100%; padding: 12px;
+      border: 1.5px solid var(--soft-purple);
+      border-radius: var(--radius);
+      font-family: monospace; font-size: 12px;
+      color: var(--dark-purple); background: #FAFAFA;
+      min-height: 150px; resize: vertical; outline: none;
+      transition: border-color .2s;
+    }
+    .config-area:focus { border-color: var(--nexa-purple); }
+
+    /* ════════════════════════════════════════════════
+       APP LAYOUT
+    ════════════════════════════════════════════════ */
+    #app { display: none; min-height: 100vh; }
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--dark-purple);
+      position: fixed; top: 0; left: 0; height: 100vh;
+      display: flex; flex-direction: column;
+      z-index: 100; overflow-y: auto;
+    }
+    .sb-head {
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    .sb-brand { display: flex; align-items: center; gap: 10px; }
+    .sb-cube {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--nexa-purple);
+      display: grid; place-items: center;
+      color: white; font-weight: 700; font-size: 12px;
+      letter-spacing: 1px; flex-shrink: 0;
+    }
+    .sb-brand-text .sb-name { color: white; font-size: 15px; font-weight: 700; letter-spacing: 1.5px; }
+    .sb-brand-text .sb-sub  { color: var(--techno-purple); font-size: 10px; }
+    .sb-user {
+      margin-top: 14px;
+      background: rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .u-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--nexa-purple);
+      display: grid; place-items: center;
+      color: white; font-weight: 700; font-size: 12px;
+      flex-shrink: 0;
+    }
+    .u-name { color: white; font-size: 12px; font-weight: 600; }
+    .u-role { color: var(--techno-purple); font-size: 10px; }
+
+    .sb-nav { flex: 1; padding: 14px 0; }
+    .nav-section { padding: 0 10px; margin-bottom: 6px; }
+    .nav-section-lbl {
+      font-size: 10px; font-weight: 600; color: var(--med-gray);
+      text-transform: uppercase; letter-spacing: 1px;
+      padding: 0 8px; margin-bottom: 4px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 10px; border-radius: 8px;
+      cursor: pointer; transition: all .15s;
+      color: rgba(255,255,255,.58);
+      font-size: 13px; font-weight: 500; margin-bottom: 2px;
+      user-select: none;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.08); color: white; }
+    .nav-item.active { background: var(--nexa-purple); color: white; }
+    .nav-icon { font-size: 15px; width: 20px; text-align: center; }
+    .nav-badge {
+      margin-left: auto;
+      background: rgba(255,255,255,.14); color: white;
+      font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 10px; min-width: 20px; text-align: center;
+    }
+    .nav-item.active .nav-badge { background: rgba(255,255,255,.22); }
+
+    .sb-foot {
+      padding: 10px;
+      border-top: 1px solid rgba(255,255,255,.07);
+    }
+    .switch-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 8px;
+      cursor: pointer; color: rgba(255,255,255,.45);
+      font-size: 12px; font-family: 'Poppins', sans-serif;
+      background: none; border: none; width: 100%;
+      transition: all .15s;
+    }
+    .switch-btn:hover { background: rgba(255,255,255,.08); color: white; }
+
+    /* ── Main ── */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    .topbar {
+      height: var(--topbar-h);
+      background: white;
+      border-bottom: 1px solid var(--soft-purple);
+      display: flex; align-items: center;
+      padding: 0 28px; gap: 12px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar h2 { font-size: 16px; font-weight: 700; flex: 1; }
+
+    .content { padding: 28px; flex: 1; }
+
+    /* ════════════════════════════════════════════════
+       DASHBOARD
+    ════════════════════════════════════════════════ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: white; border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow);
+      border: 1px solid var(--soft-purple);
+      cursor: pointer; transition: transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .stat-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 18px; margin-bottom: 12px;
+    }
+    .stat-lbl { font-size: 11px; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+    .stat-val { font-size: 32px; font-weight: 700; margin-bottom: 3px; }
+    .stat-sub { font-size: 11px; color: var(--med-gray); }
+    .sc-pending   .stat-icon { background: var(--s-pending-bg);  } .sc-pending   .stat-val { color: var(--s-pending);  }
+    .sc-progress  .stat-icon { background: var(--s-progress-bg); } .sc-progress  .stat-val { color: var(--s-progress); }
+    .sc-done      .stat-icon { background: var(--s-done-bg);     } .sc-done      .stat-val { color: var(--s-done);     }
+    .sc-rejected  .stat-icon { background: var(--s-rejected-bg); } .sc-rejected  .stat-val { color: var(--s-rejected); }
+
+    .dash-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+    .card {
+      background: white; border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow);
+      border: 1px solid var(--soft-purple);
+    }
+    .card-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .card-title { font-size: 14px; font-weight: 700; }
+
+    /* Priority bars */
+    .pbar-item { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+    .pbar-item:last-child { margin-bottom: 0; }
+    .pbar-lbl { font-size: 12px; font-weight: 500; width: 76px; flex-shrink: 0; }
+    .pbar-track { flex: 1; height: 8px; background: var(--off-white); border-radius: 4px; overflow: hidden; }
+    .pbar-fill  { height: 100%; border-radius: 4px; transition: width .5s ease; }
+    .pbar-cnt { font-size: 12px; font-weight: 700; color: var(--dark-gray); width: 22px; text-align: right; }
+
+    /* Recent activity */
+    .act-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 0; border-bottom: 1px solid var(--soft-purple);
+      cursor: pointer; transition: background .15s; border-radius: 4px;
+    }
+    .act-item:last-child { border-bottom: none; }
+    .act-item:hover { background: var(--dwp); padding-left: 4px; }
+    .act-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+    .act-body { flex: 1; font-size: 12px; color: var(--dark-gray); line-height: 1.4; }
+    .act-body strong { color: var(--dark-purple); }
+    .act-time { font-size: 10px; color: var(--med-gray); white-space: nowrap; }
+
+    /* Type summary boxes */
+    .type-boxes { display: flex; gap: 16px; }
+    .type-box { flex: 1; text-align: center; padding: 16px; border-radius: var(--radius); }
+    .type-box .tb-val { font-size: 30px; font-weight: 700; }
+    .type-box .tb-lbl { font-size: 11px; font-weight: 600; margin-top: 4px; }
+
+    /* ════════════════════════════════════════════════
+       TICKET LIST
+    ════════════════════════════════════════════════ */
+    .filter-bar {
+      display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center;
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 200px; }
+    .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+    .search-input {
+      width: 100%; padding: 9px 14px 9px 34px;
+      border: 1.5px solid var(--soft-purple); border-radius: var(--radius);
+      font-family: 'Poppins', sans-serif; font-size: 13px;
+      color: var(--dark-purple); background: white; outline: none;
+      transition: border-color .2s;
+    }
+    .search-input:focus { border-color: var(--nexa-purple); }
+    .filter-sel {
+      padding: 9px 14px;
+      border: 1.5px solid var(--soft-purple); border-radius: var(--radius);
+      font-family: 'Poppins', sans-serif; font-size: 12px;
+      color: var(--dark-gray); background: white;
+      cursor: pointer; outline: none; transition: border-color .2s;
+    }
+    .filter-sel:focus { border-color: var(--nexa-purple); }
+
+    .tbl-wrap {
+      background: white; border-radius: var(--radius);
+      border: 1px solid var(--soft-purple);
+      overflow: hidden; box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      background: var(--nexa-purple); color: white;
+      padding: 12px 16px; text-align: left;
+      font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--soft-purple);
+      transition: background .15s; cursor: pointer;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--dwp); }
+    tbody td { padding: 12px 16px; font-size: 13px; }
+
+    .t-id { font-size: 11px; font-weight: 600; color: var(--gray); font-family: monospace; }
+    .t-title { font-weight: 500; max-width: 260px; }
+    .t-module { font-size: 11px; color: var(--gray); margin-top: 2px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+    .b-pending   { background: var(--s-pending-bg);  color: #B45309; }
+    .b-progress  { background: var(--s-progress-bg); color: #1D4ED8; }
+    .b-done      { background: var(--s-done-bg);     color: #065F46; }
+    .b-rejected  { background: var(--s-rejected-bg); color: #991B1B; }
+    .b-bug        { background: var(--s-rejected-bg); color: #991B1B; }
+    .b-enhancement{ background: var(--s-progress-bg); color: #1D4ED8; }
+    .b-critical  { background: var(--p-critical-bg); color: var(--p-critical); }
+    .b-high      { background: var(--p-high-bg);     color: var(--p-high);     }
+    .b-medium    { background: var(--p-medium-bg);   color: var(--p-medium);   }
+    .b-low       { background: var(--p-low-bg);      color: var(--p-low);      }
+    .b-module    { background: var(--dwp); color: var(--nexa-purple); }
+
+    .empty-state { text-align: center; padding: 52px 20px; color: var(--gray); }
+    .empty-icon  { font-size: 44px; opacity: .45; margin-bottom: 10px; }
+    .empty-state h3 { font-size: 15px; font-weight: 600; color: var(--dark-gray); margin-bottom: 4px; }
+    .empty-state p  { font-size: 13px; }
+
+    /* ════════════════════════════════════════════════
+       NEW TICKET FORM
+    ════════════════════════════════════════════════ */
+    .form-card {
+      background: white; border-radius: var(--radius);
+      padding: 28px; box-shadow: var(--shadow);
+      border: 1px solid var(--soft-purple); max-width: 720px;
+    }
+    .form-section {
+      font-size: 11px; font-weight: 700; color: var(--nexa-purple);
+      text-transform: uppercase; letter-spacing: 1px;
+      margin-bottom: 16px; margin-top: 24px;
+      padding-top: 24px; border-top: 1px solid var(--soft-purple);
+    }
+    .form-section:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* Type selector */
+    .type-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .type-btn {
+      border: 2px solid var(--soft-purple); border-radius: var(--radius);
+      padding: 12px; text-align: center; cursor: pointer;
+      transition: all .2s; background: white; user-select: none;
+    }
+    .type-btn:hover { border-color: var(--nexa-purple); background: var(--dwp); }
+    .type-btn.active { border-color: var(--nexa-purple); background: var(--dwp); }
+    .type-btn .ti { font-size: 20px; margin-bottom: 4px; }
+    .type-btn .tn { font-size: 12px; font-weight: 600; color: var(--dark-purple); }
+    .type-btn.active .tn { color: var(--nexa-purple); }
+
+    /* Priority selector */
+    .pri-sel { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+    .pri-btn {
+      border: 2px solid var(--soft-purple); border-radius: var(--radius);
+      padding: 8px 4px; text-align: center; cursor: pointer;
+      transition: all .2s; background: white;
+      font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 600;
+      user-select: none;
+    }
+    .pri-btn[data-p="critical"].active { border-color: var(--p-critical); background: var(--p-critical-bg); color: var(--p-critical); }
+    .pri-btn[data-p="high"].active     { border-color: var(--p-high);     background: var(--p-high-bg);     color: var(--p-high);     }
+    .pri-btn[data-p="medium"].active   { border-color: var(--p-medium);   background: var(--p-medium-bg);   color: var(--p-medium);   }
+    .pri-btn[data-p="low"].active      { border-color: var(--p-low);      background: var(--p-low-bg);      color: var(--p-low);      }
+
+    .form-actions { display: flex; gap: 10px; margin-top: 24px; }
+    .form-actions .btn { flex: 1; justify-content: center; }
+
+    /* ── Screenshot / attachment upload ── */
+    .upload-zone {
+      border: 2px dashed var(--soft-purple);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      background: var(--off-white);
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--nexa-purple);
+      background: var(--dwp);
+    }
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .upload-zone .uz-icon { font-size: 28px; margin-bottom: 6px; }
+    .upload-zone .uz-text { font-size: 13px; font-weight: 500; color: var(--dark-gray); }
+    .upload-zone .uz-sub  { font-size: 11px; color: var(--gray); margin-top: 3px; }
+
+    .thumb-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .thumb-item {
+      position: relative; width: 80px; height: 80px;
+      border-radius: 8px; overflow: hidden;
+      border: 1.5px solid var(--soft-purple);
+      background: var(--off-white);
+    }
+    .thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
+    .thumb-remove {
+      position: absolute; top: 3px; right: 3px;
+      background: rgba(19,19,33,.7); color: white;
+      border: none; border-radius: 50%;
+      width: 18px; height: 18px; font-size: 10px;
+      cursor: pointer; display: grid; place-items: center;
+      line-height: 1;
+    }
+
+    /* Attachment display in detail panel */
+    .attach-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .attach-thumb {
+      width: 90px; height: 90px; border-radius: 8px; overflow: hidden;
+      border: 1.5px solid var(--soft-purple); cursor: pointer;
+      transition: transform .15s;
+    }
+    .attach-thumb:hover { transform: scale(1.04); }
+    .attach-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(0,0,0,.88);
+      z-index: 500; display: none; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 90vh; border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+    .lightbox-close {
+      position: absolute; top: 16px; right: 20px;
+      background: rgba(255,255,255,.15); border: none; color: white;
+      font-size: 22px; width: 40px; height: 40px; border-radius: 50%;
+      cursor: pointer; display: grid; place-items: center;
+    }
+
+    /* ════════════════════════════════════════════════
+       DETAIL PANEL (slide-in from right)
+    ════════════════════════════════════════════════ */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(19,19,33,.42);
+      z-index: 200; display: none;
+      align-items: flex-start; justify-content: flex-end;
+    }
+    .overlay.open { display: flex; }
+    .detail-panel {
+      width: 520px; max-width: 100vw; height: 100vh;
+      background: white; display: flex; flex-direction: column;
+      overflow: hidden;
+      animation: slideIn .25s ease;
+    }
+    @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+    .dp-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--soft-purple);
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .dp-head-info { flex: 1; }
+    .dp-ticket-num { font-size: 11px; font-weight: 600; color: var(--gray); font-family: monospace; margin-bottom: 4px; }
+    .dp-title { font-size: 16px; font-weight: 700; line-height: 1.3; }
+    .dp-badges { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .close-btn {
+      background: var(--off-white); border: none;
+      width: 32px; height: 32px; border-radius: 8px;
+      cursor: pointer; font-size: 16px;
+      display: grid; place-items: center;
+      color: var(--gray); flex-shrink: 0; transition: all .15s;
+    }
+    .close-btn:hover { background: var(--soft-purple); color: var(--nexa-purple); }
+
+    .dp-body { flex: 1; overflow-y: auto; padding: 20px 22px; }
+
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .meta-item label { font-size: 10px; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: .5px; display: block; margin-bottom: 4px; }
+    .meta-item span  { font-size: 13px; font-weight: 500; color: var(--dark-purple); }
+
+    .dp-section { margin-bottom: 18px; }
+    .dp-section h4 { font-size: 11px; font-weight: 700; color: var(--nexa-purple); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 7px; }
+    .dp-section p  { font-size: 13px; color: var(--dark-gray); line-height: 1.6; white-space: pre-wrap; }
+
+    .divider { border: none; border-top: 1px solid var(--soft-purple); margin: 18px 0; }
+
+    /* Status update box */
+    .status-box {
+      background: var(--dwp); border: 1px solid var(--soft-purple);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 18px;
+    }
+    .status-box h4 { font-size: 11px; font-weight: 700; color: var(--nexa-purple); margin-bottom: 10px; text-transform: uppercase; letter-spacing: .5px; }
+    .status-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .s-btn {
+      padding: 6px 14px; border-radius: 20px;
+      font-size: 11px; font-weight: 600;
+      cursor: pointer; border: 2px solid transparent;
+      font-family: 'Poppins', sans-serif; transition: all .15s;
+    }
+    .s-btn:hover:not(.s-current) { transform: translateY(-1px); }
+    .s-btn[data-s="pending"]     { background: var(--s-pending-bg);  color: #B45309;  border-color: var(--s-pending);  }
+    .s-btn[data-s="in-progress"] { background: var(--s-progress-bg); color: #1D4ED8;  border-color: var(--s-progress); }
+    .s-btn[data-s="done"]        { background: var(--s-done-bg);     color: #065F46;  border-color: var(--s-done);     }
+    .s-btn[data-s="rejected"]    { background: var(--s-rejected-bg); color: #991B1B;  border-color: var(--s-rejected); }
+    .s-btn.s-current { opacity: .45; cursor: default; transform: none !important; }
+
+    /* Assign input */
+    .assign-row { display: flex; gap: 8px; }
+    .assign-inp {
+      flex: 1; padding: 8px 12px;
+      border: 1.5px solid var(--soft-purple); border-radius: var(--radius);
+      font-family: 'Poppins', sans-serif; font-size: 13px;
+      color: var(--dark-purple); outline: none; transition: border-color .2s;
+    }
+    .assign-inp:focus { border-color: var(--nexa-purple); }
+
+    /* Comments */
+    .cmt-item { display: flex; gap: 10px; margin-bottom: 13px; }
+    .cmt-av {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: grid; place-items: center;
+      color: white; font-size: 11px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .cmt-bubble {
+      background: var(--off-white); border-radius: 0 10px 10px 10px;
+      padding: 9px 12px; flex: 1;
+      border: 1px solid var(--soft-purple);
+    }
+    .cmt-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .cmt-author { font-size: 12px; font-weight: 600; }
+    .cmt-role   { font-size: 10px; color: var(--gray); margin-left: 5px; }
+    .cmt-time   { font-size: 10px; color: var(--med-gray); }
+    .cmt-text   { font-size: 12px; color: var(--dark-gray); line-height: 1.5; }
+
+    .cmt-input-area { border-top: 1px solid var(--soft-purple); padding-top: 14px; }
+    .cmt-input-area textarea {
+      width: 100%; padding: 9px 12px;
+      border: 1.5px solid var(--soft-purple); border-radius: var(--radius);
+      font-family: 'Poppins', sans-serif; font-size: 12px;
+      color: var(--dark-purple); resize: vertical; min-height: 68px; outline: none;
+      transition: border-color .2s;
+    }
+    .cmt-input-area textarea:focus { border-color: var(--nexa-purple); }
+    .cmt-submit-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--dark-purple); color: white;
+      padding: 12px 20px; border-radius: var(--radius);
+      font-size: 13px; font-weight: 500; box-shadow: var(--shadow-lg);
+      z-index: 1000; transform: translateY(80px); opacity: 0;
+      transition: all .3s;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.t-success { border-left: 4px solid var(--s-done);     }
+    .toast.t-error   { border-left: 4px solid var(--s-rejected);  }
+    .toast.t-info    { border-left: 4px solid var(--nexa-purple); }
+
+    /* ── Spinner ── */
+    .spinner {
+      display: inline-block; width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,.3); border-top-color: white;
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Responsive ── */
+    @media (max-width: 960px) { .stats-grid { grid-template-columns: 1fr 1fr; } .dash-row { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .sidebar { transform: translateX(-100%); } .main { margin-left: 0; } .detail-panel { width: 100%; } }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+  SCREEN 1 — Firebase Setup (first-time)
+═══════════════════════════════════════════════════════ -->
+<div id="screen-setup" class="full-screen" style="display:none">
+  <div class="auth-card">
+    <div class="brand-mark">
+      <div class="brand-cube">NX</div>
+      <div class="brand-text">
+        <div class="b-name">NEXA</div>
+        <div class="b-sub">Momentum QA Tracker</div>
+      </div>
+    </div>
+    <h1>Connect Firebase</h1>
+    <p>This tool uses Firebase Firestore so your whole team can share and update tickets in real time. Follow the steps below — it takes about 5 minutes.</p>
+
+    <div class="setup-steps">
+      <div class="setup-step">
+        <div class="step-num">1</div>
+        <div class="step-text">Go to <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> and create a new project (e.g. <code>momentum-qa</code>).</div>
+      </div>
+      <div class="setup-step">
+        <div class="step-num">2</div>
+        <div class="step-text">Inside the project, click <strong>Firestore Database → Create database → Start in test mode</strong> → choose a region → Done.</div>
+      </div>
+      <div class="setup-step">
+        <div class="step-num">3</div>
+        <div class="step-text">Click the ⚙️ gear → <strong>Project settings</strong> → scroll to "Your apps" → click the <code>&lt;/&gt;</code> Web icon → Register app → copy the entire <code>firebaseConfig = { … }</code> block.</div>
+      </div>
+      <div class="setup-step">
+        <div class="step-num">4</div>
+        <div class="step-text">Paste it below. Share this HTML file with your team — each person pastes the same config once on their machine.</div>
+      </div>
+    </div>
+
+    <div id="setup-alert" class="alert error"></div>
+
+    <div class="form-group">
+      <label>Paste firebaseConfig here</label>
+      <textarea class="config-area" id="cfg-input" placeholder='const firebaseConfig = {
+  apiKey: "AIzaSy...",
+  authDomain: "momentum-qa.firebaseapp.com",
+  projectId: "momentum-qa",
+  storageBucket: "momentum-qa.appspot.com",
+  messagingSenderId: "12345...",
+  appId: "1:12345...:web:abc123"
+};'></textarea>
+    </div>
+
+    <button class="btn btn-primary btn-block" onclick="saveConfig()">Connect to Firebase →</button>
+    <p style="text-align:center;margin-top:10px;font-size:11px;color:var(--gray)">Config is stored locally in your browser only.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+  SCREEN 2 — Login
+═══════════════════════════════════════════════════════ -->
+<div id="screen-login" class="full-screen" style="display:none">
+  <div class="auth-card">
+    <div class="brand-mark">
+      <div class="brand-cube">NX</div>
+      <div class="brand-text">
+        <div class="b-name">NEXA</div>
+        <div class="b-sub">Momentum QA Tracker</div>
+      </div>
+    </div>
+    <h1>Welcome 👋</h1>
+    <p>Enter your name and pick your role to continue. Your session will be saved in this browser.</p>
+
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" id="login-name" placeholder="e.g. Murtaza Talib" autocomplete="off"
+             onkeydown="if(event.key==='Enter') doLogin()">
+    </div>
+
+    <div style="font-size:11px;font-weight:600;color:var(--dark-gray);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Select Role</div>
+    <div class="role-grid">
+      <div class="role-btn" data-role="qa" onclick="pickRole(this)">
+        <div class="r-icon">🔍</div>
+        <div class="r-name">QA Tester</div>
+        <div class="r-desc">Raise & track bugs</div>
+      </div>
+      <div class="role-btn" data-role="developer" onclick="pickRole(this)">
+        <div class="r-icon">💻</div>
+        <div class="r-name">Developer</div>
+        <div class="r-desc">Review & update</div>
+      </div>
+      <div class="role-btn" data-role="manager" onclick="pickRole(this)">
+        <div class="r-icon">📊</div>
+        <div class="r-name">Manager</div>
+        <div class="r-desc">Full access</div>
+      </div>
+    </div>
+
+    <div id="login-err" class="alert error"></div>
+    <button class="btn btn-primary btn-block" onclick="doLogin()">Enter QA Tracker →</button>
+
+    <button onclick="showSetup()" style="background:none;border:none;display:block;margin:12px auto 0;font-size:11px;color:var(--gray);cursor:pointer;font-family:Poppins,sans-serif">
+      ⚙️ Change Firebase config
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+  SCREEN 3 — Main App
+═══════════════════════════════════════════════════════ -->
+<div id="app">
+  <div class="app-shell">
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar">
+      <div class="sb-head">
+        <div class="sb-brand">
+          <div class="sb-cube">NX</div>
+          <div class="sb-brand-text">
+            <div class="sb-name">NEXA</div>
+            <div class="sb-sub">Momentum QA</div>
+          </div>
+        </div>
+        <div class="sb-user">
+          <div class="u-avatar" id="sb-av">M</div>
+          <div>
+            <div class="u-name" id="sb-name">User</div>
+            <div class="u-role" id="sb-role">Role</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sb-nav">
+        <div class="nav-section">
+          <div class="nav-section-lbl">Overview</div>
+          <div class="nav-item active" data-view="dashboard" onclick="navTo('dashboard')">
+            <span class="nav-icon">📊</span> Dashboard
+          </div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-lbl">Tickets</div>
+          <div class="nav-item" data-view="all" onclick="navTo('all')">
+            <span class="nav-icon">🎫</span> All Tickets
+            <span class="nav-badge" id="nb-all">0</span>
+          </div>
+          <div class="nav-item" data-view="pending" onclick="navTo('pending')">
+            <span class="nav-icon">⏳</span> Pending
+            <span class="nav-badge" id="nb-pending">0</span>
+          </div>
+          <div class="nav-item" data-view="in-progress" onclick="navTo('in-progress')">
+            <span class="nav-icon">⚙️</span> In Progress
+            <span class="nav-badge" id="nb-progress">0</span>
+          </div>
+          <div class="nav-item" data-view="done" onclick="navTo('done')">
+            <span class="nav-icon">✅</span> Done
+            <span class="nav-badge" id="nb-done">0</span>
+          </div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-lbl">Actions</div>
+          <div class="nav-item" data-view="new" onclick="navTo('new')">
+            <span class="nav-icon">➕</span> New Ticket
+          </div>
+        </div>
+      </nav>
+
+      <div class="sb-foot">
+        <button class="switch-btn" onclick="switchUser()">🔄 Switch User</button>
+      </div>
+    </aside>
+
+    <!-- ── Main content ── -->
+    <main class="main">
+      <div class="topbar">
+        <h2 id="page-title">Dashboard</h2>
+        <div id="topbar-actions"></div>
+      </div>
+
+      <div class="content">
+
+        <!-- Dashboard -->
+        <div id="v-dashboard">
+          <div class="stats-grid">
+            <div class="stat-card sc-pending" onclick="navTo('pending')">
+              <div class="stat-icon">⏳</div>
+              <div class="stat-lbl">Pending</div>
+              <div class="stat-val" id="ds-pending">0</div>
+              <div class="stat-sub">awaiting action</div>
+            </div>
+            <div class="stat-card sc-progress" onclick="navTo('in-progress')">
+              <div class="stat-icon">⚙️</div>
+              <div class="stat-lbl">In Progress</div>
+              <div class="stat-val" id="ds-progress">0</div>
+              <div class="stat-sub">being worked on</div>
+            </div>
+            <div class="stat-card sc-done" onclick="navTo('done')">
+              <div class="stat-icon">✅</div>
+              <div class="stat-lbl">Done</div>
+              <div class="stat-val" id="ds-done">0</div>
+              <div class="stat-sub">resolved</div>
+            </div>
+            <div class="stat-card sc-rejected">
+              <div class="stat-icon">❌</div>
+              <div class="stat-lbl">Rejected</div>
+              <div class="stat-val" id="ds-rejected">0</div>
+              <div class="stat-sub">closed as rejected</div>
+            </div>
+          </div>
+
+          <div class="dash-row">
+            <div class="card">
+              <div class="card-hd"><div class="card-title">Priority Breakdown (Open)</div></div>
+              <div class="pbar-item">
+                <span class="pbar-lbl" style="color:var(--p-critical)">🔴 Critical</span>
+                <div class="pbar-track"><div class="pbar-fill" id="pb-critical" style="width:0%;background:var(--p-critical)"></div></div>
+                <span class="pbar-cnt" id="pc-critical">0</span>
+              </div>
+              <div class="pbar-item">
+                <span class="pbar-lbl" style="color:var(--p-high)">🟠 High</span>
+                <div class="pbar-track"><div class="pbar-fill" id="pb-high" style="width:0%;background:var(--p-high)"></div></div>
+                <span class="pbar-cnt" id="pc-high">0</span>
+              </div>
+              <div class="pbar-item">
+                <span class="pbar-lbl" style="color:var(--p-medium)">🟡 Medium</span>
+                <div class="pbar-track"><div class="pbar-fill" id="pb-medium" style="width:0%;background:var(--p-medium)"></div></div>
+                <span class="pbar-cnt" id="pc-medium">0</span>
+              </div>
+              <div class="pbar-item">
+                <span class="pbar-lbl" style="color:var(--p-low)">🟢 Low</span>
+                <div class="pbar-track"><div class="pbar-fill" id="pb-low" style="width:0%;background:var(--p-low)"></div></div>
+                <span class="pbar-cnt" id="pc-low">0</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-hd"><div class="card-title">Recent Activity</div></div>
+              <div id="ds-activity">
+                <div class="empty-state" style="padding:16px 0"><div class="empty-icon" style="font-size:28px">📋</div><p style="font-size:12px">No tickets yet</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd"><div class="card-title">Bugs vs Enhancements</div></div>
+            <div class="type-boxes">
+              <div class="type-box" style="background:var(--s-rejected-bg)">
+                <div class="tb-val" id="ds-bugs" style="color:var(--p-critical)">0</div>
+                <div class="tb-lbl" style="color:var(--p-critical)">🐛 Bugs</div>
+              </div>
+              <div class="type-box" style="background:var(--s-progress-bg)">
+                <div class="tb-val" id="ds-enh" style="color:var(--s-progress)">0</div>
+                <div class="tb-lbl" style="color:var(--s-progress)">✨ Enhancements</div>
+              </div>
+              <div class="type-box" style="background:var(--dwp)">
+                <div class="tb-val" id="ds-total" style="color:var(--nexa-purple)">0</div>
+                <div class="tb-lbl" style="color:var(--nexa-purple)">📊 Total</div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /v-dashboard -->
+
+        <!-- Ticket List -->
+        <div id="v-tickets" style="display:none">
+          <div class="filter-bar">
+            <div class="search-wrap">
+              <svg width="16" height="16" fill="none" stroke="#9E9E9E" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input type="text" class="search-input" id="tbl-search" placeholder="Search tickets…" oninput="renderList()">
+            </div>
+            <select class="filter-sel" id="f-status" onchange="renderList()">
+              <option value="">All Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="in-progress">In Progress</option>
+              <option value="done">Done</option>
+              <option value="rejected">Rejected</option>
+            </select>
+            <select class="filter-sel" id="f-type" onchange="renderList()">
+              <option value="">All Types</option>
+              <option value="bug">Bug</option>
+              <option value="enhancement">Enhancement</option>
+            </select>
+            <select class="filter-sel" id="f-priority" onchange="renderList()">
+              <option value="">All Priorities</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <select class="filter-sel" id="f-assignee" onchange="renderList()">
+              <option value="">All Assignees</option>
+              <option value="__unassigned__">Unassigned</option>
+            </select>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:90px">ID</th>
+                  <th>Title / Module</th>
+                  <th style="width:110px">Type</th>
+                  <th style="width:105px">Priority</th>
+                  <th style="width:125px">Status</th>
+                  <th style="width:130px">Raised By</th>
+                  <th style="width:95px">Date</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-body">
+                <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">⏳</div><p>Loading…</p></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div><!-- /v-tickets -->
+
+        <!-- New Ticket Form -->
+        <div id="v-new" style="display:none">
+          <div class="form-card">
+            <div class="form-section">Ticket Details</div>
+
+            <div class="form-group">
+              <label>Title *</label>
+              <input type="text" id="f-title" placeholder="Brief description of the bug or enhancement">
+            </div>
+            <div class="form-group">
+              <label>Module / Screen</label>
+              <input type="text" id="f-module" placeholder="e.g. Login, Dashboard, Onboarding, Payments">
+            </div>
+
+            <div class="form-group">
+              <label>Type *</label>
+              <div class="type-sel">
+                <div class="type-btn active" data-type="bug" onclick="pickType(this)">
+                  <div class="ti">🐛</div><div class="tn">Bug</div>
+                </div>
+                <div class="type-btn" data-type="enhancement" onclick="pickType(this)">
+                  <div class="ti">✨</div><div class="tn">Enhancement</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Priority *</label>
+              <div class="pri-sel">
+                <div class="pri-btn" data-p="critical" onclick="pickPriority(this)">🔴 Critical</div>
+                <div class="pri-btn active" data-p="high" onclick="pickPriority(this)">🟠 High</div>
+                <div class="pri-btn" data-p="medium" onclick="pickPriority(this)">🟡 Medium</div>
+                <div class="pri-btn" data-p="low" onclick="pickPriority(this)">🟢 Low</div>
+              </div>
+            </div>
+
+            <div class="form-section">Description</div>
+
+            <div class="form-group">
+              <label>Description *</label>
+              <textarea id="f-desc" placeholder="Describe the issue or enhancement in detail…"></textarea>
+            </div>
+
+            <div id="bug-extra">
+              <div class="form-group">
+                <label>Steps to Reproduce</label>
+                <textarea id="f-steps" placeholder="1. Navigate to…&#10;2. Click on…&#10;3. Observe that…"></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Expected Behaviour</label>
+                  <textarea id="f-expected" placeholder="What should happen…"></textarea>
+                </div>
+                <div class="form-group">
+                  <label>Actual Behaviour</label>
+                  <textarea id="f-actual" placeholder="What actually happens…"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Screenshots -->
+            <div class="form-section">Screenshots / Attachments</div>
+            <div class="upload-zone" id="upload-zone"
+                 ondragover="event.preventDefault();this.classList.add('drag-over')"
+                 ondragleave="this.classList.remove('drag-over')"
+                 ondrop="handleDrop(event)">
+              <input type="file" id="file-input" accept="image/*" multiple onchange="handleFiles(this.files)">
+              <div class="uz-icon">📎</div>
+              <div class="uz-text">Click to attach screenshots</div>
+              <div class="uz-sub">or drag & drop — PNG, JPG, GIF (max 1 MB each)</div>
+            </div>
+            <div class="thumb-grid" id="thumb-grid"></div>
+
+            <div id="new-alert" class="alert error"></div>
+
+            <div class="form-actions">
+              <button class="btn btn-secondary" onclick="navTo('all')">Cancel</button>
+              <button class="btn btn-primary" id="submit-btn" onclick="submitTicket()">Submit Ticket</button>
+            </div>
+          </div>
+        </div><!-- /v-new -->
+
+      </div><!-- /content -->
+    </main>
+  </div>
+</div><!-- /app -->
+
+<!-- ═══════════════════════════════════════════════════════
+  DETAIL PANEL (slide-in overlay)
+═══════════════════════════════════════════════════════ -->
+<div id="overlay" class="overlay" onclick="closeOverlay(event)">
+  <div class="detail-panel" onclick="event.stopPropagation()">
+    <div class="dp-head">
+      <div class="dp-head-info">
+        <div class="dp-ticket-num" id="dp-id">MOM-001</div>
+        <div class="dp-title" id="dp-title">—</div>
+        <div class="dp-badges" id="dp-badges"></div>
+      </div>
+      <button class="close-btn" onclick="closeDp()">✕</button>
+    </div>
+
+    <div class="dp-body">
+      <div class="meta-grid">
+        <div class="meta-item"><label>Raised By</label><span id="dp-by">—</span></div>
+        <div class="meta-item"><label>Assigned To</label><span id="dp-assigned">—</span></div>
+        <div class="meta-item"><label>Created</label><span id="dp-created">—</span></div>
+        <div class="meta-item"><label>Last Updated</label><span id="dp-updated">—</span></div>
+      </div>
+
+      <!-- Status update (Developer + Manager) -->
+      <div class="status-box" id="dp-status-box">
+        <h4>Update Status</h4>
+        <div class="status-btns">
+          <button class="s-btn" data-s="pending"     onclick="setStatus('pending')">⏳ Pending</button>
+          <button class="s-btn" data-s="in-progress" onclick="setStatus('in-progress')">⚙️ In Progress</button>
+          <button class="s-btn" data-s="done"        onclick="setStatus('done')">✅ Done</button>
+          <button class="s-btn" data-s="rejected"    onclick="setStatus('rejected')">❌ Rejected</button>
+        </div>
+      </div>
+
+      <!-- Assign (Manager only) -->
+      <div id="dp-assign-box" style="display:none;margin-bottom:18px">
+        <div class="dp-section">
+          <h4>Assign To</h4>
+          <div class="assign-row">
+            <select class="assign-inp" id="assign-inp">
+              <option value="">— Unassigned —</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" onclick="doAssign()">Assign</button>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="dp-section">
+        <h4>Description</h4>
+        <p id="dp-desc">—</p>
+      </div>
+
+      <div id="dp-bug-block">
+        <div class="dp-section">
+          <h4>Steps to Reproduce</h4>
+          <p id="dp-steps">—</p>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="dp-section"><h4>Expected</h4><p id="dp-expected">—</p></div>
+          <div class="dp-section"><h4>Actual</h4><p id="dp-actual">—</p></div>
+        </div>
+      </div>
+
+      <!-- Attachments -->
+      <div id="dp-attach-section" style="display:none">
+        <hr class="divider">
+        <div class="dp-section">
+          <h4>Screenshots / Attachments</h4>
+          <div class="attach-grid" id="dp-attach-grid"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Comments -->
+      <div class="dp-section">
+        <h4>Comments (<span id="dp-cmt-cnt">0</span>)</h4>
+        <div id="dp-cmts" style="margin-top:10px"></div>
+        <div class="cmt-input-area">
+          <textarea id="cmt-input" placeholder="Add a comment…"></textarea>
+          <div class="cmt-submit-row">
+            <button class="btn btn-primary btn-sm" onclick="postComment()">Post Comment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="Screenshot">
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+  APP SCRIPT
+════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ── State ──────────────────────────────────────────────────
+let db          = null;
+let user        = null;   // { name, role }
+let tickets     = [];     // live from Firestore
+let users       = [];     // live from Firestore — registered team members
+let unsub       = null;   // Firestore listener unsubscribe
+let unsubUsers  = null;   // users listener unsubscribe
+let activeId    = null;   // currently-open ticket doc id
+let curView     = 'dashboard';
+const COLL      = 'momentum_tickets';
+const UCOLL     = 'momentum_users';
+
+// ── Boot ───────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const cfg = localStorage.getItem('mqa_firebase');
+  if (!cfg) { showScreen('screen-setup'); return; }
+  initFB(JSON.parse(cfg));
+});
+
+function showScreen(id) {
+  ['screen-setup','screen-login','app'].forEach(s => {
+    const el = document.getElementById(s);
+    if (!el) return;
+    el.style.display = (s === id) ? (s === 'app' ? 'block' : 'flex') : 'none';
+  });
+}
+
+// ── Firebase ───────────────────────────────────────────────
+function saveConfig() {
+  const raw = document.getElementById('cfg-input').value.trim();
+  const alertEl = document.getElementById('setup-alert');
+  try {
+    // Extract the { ... } block
+    const match = raw.match(/\{([\s\S]*)\}/);
+    if (!match) throw new Error('Could not find a { … } block in the pasted text.');
+
+    // Parse key: "value" pairs using regex — no eval needed
+    const cfg = {};
+    const kvRe = /(\w+)\s*:\s*["']([^"']*)["']/g;
+    let m;
+    while ((m = kvRe.exec(match[1])) !== null) {
+      cfg[m[1]] = m[2];
+    }
+
+    if (!cfg.apiKey)     throw new Error('Could not find apiKey. Make sure you paste the firebaseConfig block.');
+    if (!cfg.projectId)  throw new Error('Could not find projectId.');
+
+    localStorage.setItem('mqa_firebase', JSON.stringify(cfg));
+    alertEl.className = 'alert success show';
+    alertEl.textContent = '✅ Config saved! Connecting…';
+    setTimeout(() => initFB(cfg), 900);
+  } catch(e) {
+    alertEl.className = 'alert error show';
+    alertEl.textContent = '❌ ' + e.message;
+  }
+}
+
+function initFB(cfg) {
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    db = firebase.firestore();
+    const saved = localStorage.getItem('mqa_user');
+    if (saved) { user = JSON.parse(saved); enterApp(); }
+    else showScreen('screen-login');
+  } catch(e) {
+    localStorage.removeItem('mqa_firebase');
+    showScreen('screen-setup');
+    const a = document.getElementById('setup-alert');
+    a.className = 'alert error show';
+    a.textContent = '❌ Firebase init failed: ' + e.message;
+  }
+}
+
+// ── Login ──────────────────────────────────────────────────
+let chosenRole = null;
+function pickRole(btn) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  chosenRole = btn.dataset.role;
+}
+
+function doLogin() {
+  const name = document.getElementById('login-name').value.trim();
+  const err  = document.getElementById('login-err');
+  if (!name)       { err.className='alert error show'; err.textContent='Please enter your name.'; return; }
+  if (!chosenRole) { err.className='alert error show'; err.textContent='Please select your role.'; return; }
+  user = { name, role: chosenRole };
+  localStorage.setItem('mqa_user', JSON.stringify(user));
+  enterApp();
+}
+
+function switchUser() {
+  if (unsub) unsub();
+  if (unsubUsers) unsubUsers();
+  localStorage.removeItem('mqa_user');
+  user = null; chosenRole = null;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('login-name').value = '';
+  document.getElementById('login-err').className = 'alert error';
+  showScreen('screen-login');
+}
+
+function showSetup() { showScreen('screen-setup'); }
+
+// ── Enter App ──────────────────────────────────────────────
+function enterApp() {
+  showScreen('app');
+  document.getElementById('sb-av').textContent   = user.name.charAt(0).toUpperCase();
+  document.getElementById('sb-name').textContent = user.name;
+  document.getElementById('sb-role').textContent = roleLabel(user.role);
+  registerUser();
+  startUsersListener();
+  startListener();
+  navTo('dashboard');
+}
+
+// Auto-register this user in Firestore so others can assign to them
+async function registerUser() {
+  try {
+    await db.collection(UCOLL).doc(user.name).set({
+      name:      user.name,
+      role:      user.role,
+      lastSeen:  firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  } catch(e) { /* silent — non-critical */ }
+}
+
+// Live listener for the users collection
+function startUsersListener() {
+  if (unsubUsers) unsubUsers();
+  unsubUsers = db.collection(UCOLL)
+    .orderBy('name')
+    .onSnapshot(snap => {
+      users = snap.docs.map(d => d.data());
+    }, () => {});
+}
+
+// ── Firestore listener ──────────────────────────────────────
+function startListener() {
+  if (unsub) unsub();
+  unsub = db.collection(COLL)
+    .orderBy('createdAt','desc')
+    .onSnapshot(snap => {
+      tickets = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      syncUI();
+    }, e => toast('Connection error: ' + e.message, 'error'));
+}
+
+function syncUI() {
+  updateBadges();
+  updateDashboard();
+  refreshAssigneeFilter();
+  if (['all','pending','in-progress','done'].includes(curView)) renderList();
+  if (activeId) {
+    const t = tickets.find(t => t.id === activeId);
+    if (t) populatePanel(t);
+  }
+}
+
+// ── Navigation ──────────────────────────────────────────────
+function navTo(view) {
+  curView = view;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
+  ['v-dashboard','v-tickets','v-new'].forEach(id => document.getElementById(id).style.display='none');
+  document.getElementById('topbar-actions').innerHTML = '';
+
+  const titles = { dashboard:'Dashboard', all:'All Tickets', pending:'Pending', 'in-progress':'In Progress', done:'Done', new:'New Ticket' };
+  document.getElementById('page-title').textContent = titles[view] || view;
+
+  if (view === 'dashboard') {
+    document.getElementById('v-dashboard').style.display = 'block';
+    updateDashboard();
+  } else if (view === 'new') {
+    document.getElementById('v-new').style.display = 'block';
+    resetForm();
+  } else {
+    document.getElementById('v-tickets').style.display = 'block';
+    const sel = document.getElementById('f-status');
+    sel.value = (['pending','in-progress','done'].includes(view)) ? view : '';
+    renderList();
+    document.getElementById('topbar-actions').innerHTML =
+      `<button class="btn btn-primary btn-sm" onclick="navTo('new')">➕ New Ticket</button>`;
+  }
+}
+
+// ── Dashboard ───────────────────────────────────────────────
+function updateBadges() {
+  const c = { all: tickets.length, pending: 0, progress: 0, done: 0 };
+  tickets.forEach(t => {
+    if (t.status === 'pending')     c.pending++;
+    if (t.status === 'in-progress') c.progress++;
+    if (t.status === 'done')        c.done++;
+  });
+  document.getElementById('nb-all').textContent      = c.all;
+  document.getElementById('nb-pending').textContent  = c.pending;
+  document.getElementById('nb-progress').textContent = c.progress;
+  document.getElementById('nb-done').textContent     = c.done;
+}
+
+function updateDashboard() {
+  const pending  = tickets.filter(t=>t.status==='pending').length;
+  const progress = tickets.filter(t=>t.status==='in-progress').length;
+  const done     = tickets.filter(t=>t.status==='done').length;
+  const rejected = tickets.filter(t=>t.status==='rejected').length;
+  document.getElementById('ds-pending').textContent  = pending;
+  document.getElementById('ds-progress').textContent = progress;
+  document.getElementById('ds-done').textContent     = done;
+  document.getElementById('ds-rejected').textContent = rejected;
+
+  // Priority bars (open tickets only)
+  const open  = tickets.filter(t=>t.status!=='done'&&t.status!=='rejected');
+  const total = open.length || 1;
+  ['critical','high','medium','low'].forEach(p => {
+    const n = open.filter(t=>t.priority===p).length;
+    document.getElementById('pb-'+p).style.width = Math.round(n/total*100)+'%';
+    document.getElementById('pc-'+p).textContent = n;
+  });
+
+  // Bugs vs enhancements
+  document.getElementById('ds-bugs').textContent  = tickets.filter(t=>t.type==='bug').length;
+  document.getElementById('ds-enh').textContent   = tickets.filter(t=>t.type==='enhancement').length;
+  document.getElementById('ds-total').textContent = tickets.length;
+
+  // Recent activity
+  const el = document.getElementById('ds-activity');
+  const recent = tickets.slice(0,5);
+  if (!recent.length) {
+    el.innerHTML = `<div class="empty-state" style="padding:16px 0"><div class="empty-icon" style="font-size:28px">📋</div><p style="font-size:12px">No tickets yet — raise the first one!</p></div>`;
+  } else {
+    el.innerHTML = recent.map(t => `
+      <div class="act-item" onclick="openTicket('${t.id}')">
+        <div class="act-dot" style="background:${sColor(t.status)}"></div>
+        <div class="act-body">
+          <strong>${esc(t.ticketId)}</strong> — ${esc(t.title)}<br>
+          <span style="font-size:10px;color:var(--gray)">${esc(t.createdBy)} · ${sLabel(t.status)}</span>
+        </div>
+        <div class="act-time">${ago(t.createdAt)}</div>
+      </div>`).join('');
+  }
+}
+
+// ── Assignee filter refresh ─────────────────────────────────
+function refreshAssigneeFilter() {
+  const sel = document.getElementById('f-assignee');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All Assignees</option><option value="__unassigned__">Unassigned</option>' +
+    users.map(u => `<option value="${esc(u.name)}">${esc(u.name)} (${roleLabel(u.role)})</option>`).join('');
+  sel.value = cur; // restore previous selection
+}
+
+// ── Ticket list ─────────────────────────────────────────────
+function renderList() {
+  const q   = (document.getElementById('tbl-search').value||'').toLowerCase();
+  const fs  = document.getElementById('f-status').value;
+  const ft  = document.getElementById('f-type').value;
+  const fp  = document.getElementById('f-priority').value;
+  const fa  = document.getElementById('f-assignee').value;
+
+  const rows = tickets.filter(t => {
+    if (q && ![t.title,t.ticketId,t.module,t.description].some(f=>(f||'').toLowerCase().includes(q))) return false;
+    if (fs && t.status   !== fs) return false;
+    if (ft && t.type     !== ft) return false;
+    if (fp && t.priority !== fp) return false;
+    if (fa === '__unassigned__' && t.assignedTo) return false;
+    if (fa && fa !== '__unassigned__' && t.assignedTo !== fa) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('tbl-body');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🔍</div><h3>No tickets found</h3><p>Adjust filters or raise a new ticket</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(t => `
+    <tr onclick="openTicket('${t.id}')">
+      <td><span class="t-id">${esc(t.ticketId||'—')}</span></td>
+      <td><div class="t-title">${esc(t.title)}${t.module?`<div class="t-module">📁 ${esc(t.module)}</div>`:''}</div></td>
+      <td><span class="badge ${t.type==='bug'?'b-bug':'b-enhancement'}">${t.type==='bug'?'🐛 Bug':'✨ Enh.'}</span></td>
+      <td><span class="badge b-${t.priority}">${pEmoji(t.priority)} ${cap(t.priority)}</span></td>
+      <td><span class="badge b-${t.status.replace('-','')==='inprogress'?'progress':t.status}">${sLabel(t.status)}</span></td>
+      <td style="font-size:12px;color:var(--dark-gray)">${esc(t.createdBy)}</td>
+      <td style="font-size:11px;color:var(--gray)">${fmtDate(t.createdAt)}</td>
+    </tr>`).join('');
+}
+
+// ── New Ticket ──────────────────────────────────────────────
+let selType = 'bug', selPriority = 'high';
+
+function pickType(btn) {
+  document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  selType = btn.dataset.type;
+  document.getElementById('bug-extra').style.display = selType==='bug' ? 'block' : 'none';
+}
+
+function pickPriority(btn) {
+  document.querySelectorAll('.pri-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  selPriority = btn.dataset.p;
+}
+
+function resetForm() {
+  ['f-title','f-module','f-desc','f-steps','f-expected','f-actual'].forEach(id=>document.getElementById(id).value='');
+  selType='bug'; selPriority='high';
+  document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.type-btn[data-type="bug"]').classList.add('active');
+  document.querySelectorAll('.pri-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.pri-btn[data-p="high"]').classList.add('active');
+  document.getElementById('bug-extra').style.display='block';
+  document.getElementById('new-alert').className='alert error';
+  // Clear attachments
+  pendingAttachments = [];
+  document.getElementById('thumb-grid').innerHTML = '';
+  document.getElementById('file-input').value = '';
+}
+
+async function submitTicket() {
+  const title = document.getElementById('f-title').value.trim();
+  const desc  = document.getElementById('f-desc').value.trim();
+  const alertEl = document.getElementById('new-alert');
+  if (!title||!desc) { alertEl.className='alert error show'; alertEl.textContent='Title and Description are required.'; return; }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled=true; btn.innerHTML='<div class="spinner"></div>';
+
+  try {
+    const id = 'MOM-' + String(Date.now()).slice(-6);
+    await db.collection(COLL).add({
+      ticketId:      id,
+      title,
+      description:   desc,
+      type:          selType,
+      priority:      selPriority,
+      status:        'pending',
+      module:        document.getElementById('f-module').value.trim(),
+      steps:         selType==='bug' ? document.getElementById('f-steps').value.trim()    : '',
+      expected:      selType==='bug' ? document.getElementById('f-expected').value.trim() : '',
+      actual:        selType==='bug' ? document.getElementById('f-actual').value.trim()   : '',
+      createdBy:     user.name,
+      createdByRole: user.role,
+      assignedTo:    '',
+      comments:      [],
+      attachments:   pendingAttachments.map(a=>({ name: a.name, data: a.data })),
+      createdAt:     firebase.firestore.FieldValue.serverTimestamp(),
+      updatedAt:     firebase.firestore.FieldValue.serverTimestamp()
+    });
+    toast(`✅ ${id} submitted successfully!`, 'success');
+    navTo('all');
+  } catch(e) {
+    alertEl.className='alert error show'; alertEl.textContent='❌ ' + e.message;
+  } finally {
+    btn.disabled=false; btn.innerHTML='Submit Ticket';
+  }
+}
+
+// ── Detail Panel ────────────────────────────────────────────
+function openTicket(docId) {
+  activeId = docId;
+  const t = tickets.find(t=>t.id===docId);
+  if (!t) return;
+  populatePanel(t);
+  document.getElementById('overlay').classList.add('open');
+}
+
+function populatePanel(t) {
+  document.getElementById('dp-id').textContent    = t.ticketId||'—';
+  document.getElementById('dp-title').textContent = t.title;
+
+  document.getElementById('dp-badges').innerHTML = [
+    `<span class="badge ${t.type==='bug'?'b-bug':'b-enhancement'}">${t.type==='bug'?'🐛 Bug':'✨ Enhancement'}</span>`,
+    `<span class="badge b-${t.priority}">${pEmoji(t.priority)} $
